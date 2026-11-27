@@ -4,7 +4,7 @@
 # Needs what Jambox's BUILDING.md lists (Docker, tools/get_toolchain.sh, the AC79 SDK) and $PYTHON with Pillow + libraqm.
 set -e
 COMMIT=44d6a1296a05c241ce50b4d7c81b58a34429ea13   # Jambox 0.8.1, as published on its site
-V=0.8.1-sounds2                                    # the identity stays 0.8.1's (FM-1_8000801)
+V=0.8.1-sounds1                                    # the identity stays 0.8.1's (FM-1_8000801)
 cd "$(dirname "$0")"
 SRC=.build/fm1-jambox W=.build/fw
 [ -d "$SRC/.git" ] || git clone -q https://github.com/RayDNoper/fm1-jambox "$SRC"

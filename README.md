@@ -8,7 +8,7 @@ the firmware, picked from the device itself: no computer or editor needed.
 ## Install
 
 Open **<https://ceritium.github.io/fm1-jambox-sounds/>** in Chrome or Edge, connect the FM-1 by USB and press
-**Install** next to *Jambox 0.8.1-sounds2*. The same page puts Jambox 0.8.1 as published back. The package is
+**Install** next to *Jambox 0.8.1-sounds1*. The same page puts Jambox 0.8.1 as published back. The package is
 also attached to each [release](https://github.com/ceritium/fm1-jambox-sounds/releases).
 
 ## Use
@@ -35,11 +35,17 @@ simulator.
 `sounds/instrumentos-ninos.syx` and `sounds/sonidos-magicos.syx` are the same 64 sounds as two banks for the
 published Jambox's editor.
 
+## Also: GUIDE
+
+The editor's SysEx gets one more command, GUIDE (16): `F0 7D 46 4F 10 page F7` answers
+`page pages sig×4 text`, the screen's parts as lines of `id x y w h arg`, so an app can explain what the screen
+shows. Page 0 takes the screen as it is now; the signature changes when the screen does.
+
 ## Build
 
 ```sh
 python3 sounds/make_bank.py   # sounds/jx_factory.h and the two banks, from Dexed's cartridges
-sh build.sh                   # build/jambox-0.8.1-sounds2.fwsc
+sh build.sh                   # build/jambox-0.8.1-sounds1.fwsc
 sh site.sh                    # docs/, the install page
 ```
 

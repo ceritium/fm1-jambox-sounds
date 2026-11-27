@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 JAMBOX=44d6a1296a05c241ce50b4d7c81b58a34429ea13   # the switcher's source: Jambox 0.8.1
-V=0.8.1-sounds2
+V=0.8.1-sounds1
 SRC=.build/fm1-jambox P=docs/packages
 [ -d "$SRC/.git" ] || git clone -q https://github.com/RayDNoper/fm1-jambox "$SRC"
 git -C "$SRC" cat-file -e "$JAMBOX" 2>/dev/null || git -C "$SRC" fetch -q origin

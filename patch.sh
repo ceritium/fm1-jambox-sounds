@@ -2,10 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Gives a Jambox tree sounds built in: sounds/jx_factory.h's 64 DX7 patches after the editor's bank, picked on the
 # Play page (KNOB 1 the strings', KNOB 2 the chord's) and named beside the chord; Voice 1 and Voice 2 move to
-# Setup 2.
+# Setup 2. And the editor's GUIDE command (SysEx 16): what is where on the screen, src/jx_guide.c's lines, in pages
+# small enough for the SysEx queue (64 packets) never to make the main loop wait.
 #   sh patch.sh TREE
 set -e
 T=$1
+cp "$(dirname "$0")/src/jx_guide.c" "$T/firmware/src/app/"
 cp "$(dirname "$0")/sounds/jx_factory.h" "$T/firmware/src/dsp/"
 "${PYTHON:-python3}" - "$T/firmware/src" <<'PY'
 import sys
@@ -91,8 +93,51 @@ patch("app/ui.c",
         }
     }"""),
       ("""static void draw_main(void)
-{""", """#define JX_SND_X 96                                 /* where the Play page names the sounds */
+{""", """#define JX_SND_X 96                                 /* where the Play page names the sounds (src/jx_guide.c too) */
 #define JX_SND_Y 18
 static void draw_main(void)
 {"""))
+PY
+"${PYTHON:-python3}" - "$T/firmware/src/app/editor.c" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+def rep(old, new):
+    global s
+    if s.count(old) != 1: sys.exit(f"patch.sh: editor.c changed near {old[:40]!r}")
+    s = s.replace(old, new)
+rep("ED_PLAY, ED_DX, ED_DXPUT, ED_DXUSE };", "ED_PLAY, ED_DX, ED_DXPUT, ED_DXUSE, ED_GUIDE };\n"
+    "#define ED_GPAGE 150u                            /* GUIDE: text bytes a reply (54 packets of the queue's 64) */")
+rep("void ed_service(void)\n", '#include "jx_guide.c"\n\nvoid ed_service(void)\n')
+rep("""    default:
+        return;
+    }
+    ed_send();""", """    case ED_GUIDE: {                             /* page: 0 takes the screen as it is now, then pages 1.. of it */
+        static uint32_t g_len, g_sig;
+        uint32_t np;
+        if (n != 1u)
+            return;
+        if (a[0] == 0u) {
+            const char *t = jx_guide();
+            g_len = (uint32_t)str_len_(t);
+            g_sig = 2166136261u;                 /* FNV-1a: the page asks again only when it changed */
+            for (i = 0; i < g_len; i++)
+                g_sig = (g_sig ^ (uint8_t)t[i]) * 16777619u;
+        }
+        np = g_len ? (g_len + ED_GPAGE - 1u) / ED_GPAGE : 1u;
+        if (a[0] >= np)
+            return;
+        ed_begin(cmd);
+        ed_b(a[0]);
+        ed_b(np);
+        for (i = 0; i < 4u; i++)
+            ed_b(g_sig >> (7u * i));
+        for (i = a[0] * ED_GPAGE; i < g_len && i < (a[0] + 1u) * ED_GPAGE; i++)
+            ed_b((uint8_t)jg_buf[i]);
+        break;
+    }
+    default:
+        return;
+    }
+    ed_send();""")
+open(p, "w").write(s)
 PY
